@@ -1,0 +1,869 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Global TEAS Help — Admin</title>
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@600&family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet"/>
+  <style>
+    :root {
+      --navy: #0d1b2a; --teal: #0f7173; --gold: #e8a838;
+      --cream: #f9f5ef; --white: #fff; --gray: #6b7280;
+      --red: #dc2626; --green: #16a34a; --light: #f3f4f6;
+      --shadow: 0 2px 16px rgba(13,27,42,0.10);
+    }
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    body { font-family: 'DM Sans', sans-serif; background: #f0f2f5; color: var(--navy); min-height: 100vh; }
+
+    /* ── LOGIN ── */
+    #login-screen {
+      min-height: 100vh; display: flex; align-items: center; justify-content: center;
+      background: linear-gradient(135deg, var(--navy) 60%, #1a3a4a 100%);
+    }
+    .login-card {
+      background: white; border-radius: 20px; padding: 2.5rem; width: 100%; max-width: 380px;
+      box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+    }
+    .login-card h2 { font-family: 'Playfair Display', serif; font-size: 1.6rem; margin-bottom: 0.3rem; }
+    .login-card p { color: var(--gray); font-size: 0.88rem; margin-bottom: 1.8rem; }
+    .login-logo { font-family: 'Playfair Display', serif; font-size: 1.1rem; color: var(--navy); margin-bottom: 1.5rem; }
+    .login-logo span { color: var(--teal); }
+    .field { margin-bottom: 1rem; }
+    .field label { display: block; font-size: 0.82rem; font-weight: 600; margin-bottom: 0.4rem; color: var(--navy); }
+    .field input {
+      width: 100%; padding: 0.75rem 1rem; border: 1.5px solid #e5e7eb;
+      border-radius: 8px; font-family: 'DM Sans', sans-serif; font-size: 0.92rem;
+      outline: none; transition: border-color 0.2s;
+    }
+    .field input:focus { border-color: var(--teal); }
+    .login-btn {
+      width: 100%; background: var(--navy); color: white; border: none;
+      padding: 0.85rem; border-radius: 8px; font-weight: 700; font-size: 0.95rem;
+      cursor: pointer; font-family: 'DM Sans', sans-serif; margin-top: 0.5rem;
+      transition: background 0.2s;
+    }
+    .login-btn:hover { background: var(--teal); }
+    #login-error { color: var(--red); font-size: 0.83rem; margin-top: 0.7rem; text-align: center; display: none; }
+
+    /* ── DASHBOARD ── */
+    #dashboard { display: none; }
+    .sidebar {
+      position: fixed; top: 0; left: 0; bottom: 0; width: 240px;
+      background: var(--navy); padding: 1.5rem 1rem; display: flex; flex-direction: column; gap: 0.3rem;
+      z-index: 50;
+    }
+    .sidebar-logo { font-family: 'Playfair Display', serif; font-size: 1.1rem; color: white; padding: 0.5rem 0.75rem; margin-bottom: 1rem; }
+    .sidebar-logo span { color: var(--gold); }
+    .nav-item {
+      display: flex; align-items: center; gap: 0.75rem; padding: 0.7rem 0.75rem;
+      border-radius: 8px; color: rgba(255,255,255,0.65); cursor: pointer;
+      font-size: 0.9rem; font-weight: 500; transition: background 0.15s, color 0.15s;
+      border: none; background: none; font-family: 'DM Sans', sans-serif; width: 100%; text-align: left;
+    }
+    .nav-item:hover, .nav-item.active { background: rgba(255,255,255,0.1); color: white; }
+    .nav-item.active { color: var(--gold); }
+    .sidebar-footer { margin-top: auto; }
+    .logout-btn {
+      width: 100%; display: flex; align-items: center; gap: 0.75rem; padding: 0.7rem 0.75rem;
+      border-radius: 8px; color: rgba(255,255,255,0.5); cursor: pointer; font-size: 0.88rem;
+      border: 1px solid rgba(255,255,255,0.1); background: none; font-family: 'DM Sans', sans-serif;
+      transition: color 0.2s;
+    }
+    .logout-btn:hover { color: white; }
+
+    .main { margin-left: 240px; padding: 2rem 2.5rem; min-height: 100vh; }
+    .topbar { display: flex; align-items: center; justify-content: space-between; margin-bottom: 2rem; }
+    .topbar h1 { font-family: 'Playfair Display', serif; font-size: 1.6rem; }
+    .topbar p { color: var(--gray); font-size: 0.88rem; margin-top: 2px; }
+
+    /* ── TABS ── */
+    .tab-content { display: none; }
+    .tab-content.active { display: block; }
+
+    /* ── STATS ── */
+    .stats-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 1.2rem; margin-bottom: 2rem; }
+    .stat-card { background: white; border-radius: 14px; padding: 1.4rem; box-shadow: var(--shadow); }
+    .stat-card .label { color: var(--gray); font-size: 0.8rem; font-weight: 600; text-transform: uppercase; letter-spacing: 0.8px; margin-bottom: 0.5rem; }
+    .stat-card .value { font-family: 'Playfair Display', serif; font-size: 2rem; color: var(--navy); }
+    .stat-card .sub { color: var(--teal); font-size: 0.78rem; margin-top: 0.3rem; }
+
+    /* ── CARDS / TABLES ── */
+    .card { background: white; border-radius: 16px; box-shadow: var(--shadow); overflow: hidden; margin-bottom: 2rem; }
+    .card-header { padding: 1.2rem 1.5rem; border-bottom: 1px solid #f0f0f0; display: flex; align-items: center; justify-content: space-between; }
+    .card-header h3 { font-size: 1rem; font-weight: 600; }
+    .card-body { padding: 1.5rem; }
+
+    table { width: 100%; border-collapse: collapse; font-size: 0.88rem; }
+    th { text-align: left; padding: 0.65rem 1rem; background: var(--light); color: var(--gray); font-size: 0.75rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.8px; }
+    td { padding: 0.85rem 1rem; border-bottom: 1px solid #f5f5f5; vertical-align: middle; }
+    tr:last-child td { border-bottom: none; }
+    tr:hover td { background: #fafafa; }
+
+    .badge { display: inline-block; padding: 0.2rem 0.7rem; border-radius: 50px; font-size: 0.74rem; font-weight: 700; }
+    .badge-green { background: #dcfce7; color: var(--green); }
+    .badge-yellow { background: #fef9c3; color: #854d0e; }
+    .badge-red { background: #fee2e2; color: var(--red); }
+    .badge-blue { background: #dbeafe; color: #1d4ed8; }
+
+    /* ── BUTTONS ── */
+    .btn { padding: 0.55rem 1.1rem; border-radius: 7px; font-weight: 600; font-size: 0.84rem; cursor: pointer; border: none; font-family: 'DM Sans', sans-serif; transition: opacity 0.2s; }
+    .btn-primary { background: var(--navy); color: white; }
+    .btn-teal { background: var(--teal); color: white; }
+    .btn-gold { background: var(--gold); color: var(--navy); }
+    .btn-red { background: #fee2e2; color: var(--red); }
+    .btn-ghost { background: var(--light); color: var(--navy); }
+    .btn:hover { opacity: 0.85; }
+    .btn-sm { padding: 0.35rem 0.75rem; font-size: 0.78rem; }
+
+    /* ── PRODUCT FORM ── */
+    .product-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 1.4rem; }
+    .product-admin-card {
+      background: white; border-radius: 14px; box-shadow: var(--shadow);
+      overflow: hidden; border: 2px solid transparent; transition: border-color 0.2s;
+    }
+    .product-admin-card:hover { border-color: var(--teal); }
+    .product-admin-card .card-top { padding: 1.2rem 1.2rem 0.8rem; }
+    .product-admin-card .card-top h4 { font-weight: 600; font-size: 0.95rem; margin-bottom: 0.3rem; }
+    .product-admin-card .card-top p { color: var(--gray); font-size: 0.82rem; line-height: 1.5; }
+    .product-admin-card .card-bottom { padding: 0.8rem 1.2rem; background: var(--light); display: flex; align-items: center; justify-content: space-between; }
+    .product-price-tag { font-family: 'Playfair Display', serif; font-size: 1.2rem; color: var(--navy); }
+    .card-actions { display: flex; gap: 0.5rem; }
+    .product-icon-badge { display: inline-block; font-size: 1.6rem; background: var(--cream); padding: 0.4rem 0.6rem; border-radius: 8px; margin-bottom: 0.6rem; }
+
+    /* ── MODAL ── */
+    .overlay { display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.45); z-index: 200; align-items: center; justify-content: center; padding: 1rem; }
+    .overlay.open { display: flex; }
+    .modal-box { background: white; border-radius: 18px; width: 100%; max-width: 520px; padding: 2rem; position: relative; max-height: 90vh; overflow-y: auto; }
+    .modal-box h3 { font-family: 'Playfair Display', serif; font-size: 1.3rem; margin-bottom: 0.4rem; }
+    .modal-box > p { color: var(--gray); font-size: 0.88rem; margin-bottom: 1.4rem; }
+    .modal-close-btn { position: absolute; top: 1rem; right: 1.2rem; background: none; border: none; font-size: 1.4rem; cursor: pointer; color: var(--gray); }
+    .form-row { display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; }
+    .field select, .field textarea {
+      width: 100%; padding: 0.75rem 1rem; border: 1.5px solid #e5e7eb;
+      border-radius: 8px; font-family: 'DM Sans', sans-serif; font-size: 0.92rem;
+      outline: none; transition: border-color 0.2s; background: white; color: var(--navy);
+    }
+    .field select:focus, .field textarea:focus { border-color: var(--teal); }
+    .field textarea { resize: vertical; min-height: 80px; }
+    .file-upload-area {
+      border: 2px dashed #d1d5db; border-radius: 10px; padding: 1.5rem;
+      text-align: center; cursor: pointer; transition: border-color 0.2s; margin-top: 0.3rem;
+    }
+    .file-upload-area:hover { border-color: var(--teal); }
+    .file-upload-area p { color: var(--gray); font-size: 0.85rem; margin-top: 0.4rem; }
+    .file-upload-area .icon { font-size: 2rem; }
+    .modal-actions { display: flex; gap: 0.75rem; justify-content: flex-end; margin-top: 1.5rem; }
+
+    /* ── TOAST ── */
+    #toast {
+      position: fixed; bottom: 2rem; right: 2rem; background: var(--navy); color: white;
+      padding: 0.85rem 1.5rem; border-radius: 10px; font-size: 0.9rem; font-weight: 500;
+      z-index: 999; transform: translateY(100px); opacity: 0; transition: all 0.3s;
+      display: flex; align-items: center; gap: 0.6rem;
+    }
+    #toast.show { transform: translateY(0); opacity: 1; }
+    #toast.success { background: var(--green); }
+    #toast.error { background: var(--red); }
+
+    /* ── SUPABASE SETUP BANNER ── */
+    .setup-banner {
+      background: linear-gradient(135deg, #fef3c7, #fde68a); border: 1px solid #f59e0b;
+      border-radius: 12px; padding: 1.2rem 1.5rem; margin-bottom: 1.5rem;
+      display: flex; align-items: flex-start; gap: 1rem;
+    }
+    .setup-banner .icon { font-size: 1.5rem; flex-shrink: 0; }
+    .setup-banner h4 { font-size: 0.95rem; font-weight: 600; color: #92400e; margin-bottom: 0.3rem; }
+    .setup-banner p { font-size: 0.83rem; color: #78350f; line-height: 1.6; }
+    .setup-banner code { background: rgba(0,0,0,0.08); padding: 0.1rem 0.4rem; border-radius: 4px; font-size: 0.8rem; }
+
+    /* Config panel */
+    .config-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; }
+
+    @media (max-width: 900px) {
+      .sidebar { width: 200px; }
+      .main { margin-left: 200px; padding: 1.5rem; }
+      .stats-grid { grid-template-columns: 1fr 1fr; }
+    }
+    @media (max-width: 640px) {
+      .sidebar { display: none; }
+      .main { margin-left: 0; padding: 1rem; }
+      .stats-grid { grid-template-columns: 1fr 1fr; }
+      .config-grid { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+
+<!-- ══ LOGIN SCREEN ══ -->
+<div id="login-screen">
+  <div class="login-card">
+    <div class="login-logo">Global <span>TEAS</span> Help</div>
+    <h2>Admin Login</h2>
+    <p>Sign in to manage your products and orders.</p>
+    <div class="field">
+      <label>Email</label>
+      <input type="email" id="login-email" placeholder="admin@globalteashelp.com" />
+    </div>
+    <div class="field">
+      <label>Password</label>
+      <input type="password" id="login-password" placeholder="••••••••" onkeydown="if(event.key==='Enter') doLogin()" />
+    </div>
+    <button class="login-btn" onclick="doLogin()">Sign In</button>
+    <p id="login-error">Invalid email or password.</p>
+  </div>
+</div>
+
+<!-- ══ DASHBOARD ══ -->
+<div id="dashboard">
+
+  <!-- Sidebar -->
+  <div class="sidebar">
+    <div class="sidebar-logo">Global <span>TEAS</span></div>
+    <button class="nav-item active" onclick="switchTab('overview', this)">📊 &nbsp;Overview</button>
+    <button class="nav-item" onclick="switchTab('products', this)">📦 &nbsp;Products</button>
+    <button class="nav-item" onclick="switchTab('orders', this)">🧾 &nbsp;Orders</button>
+    <button class="nav-item" onclick="switchTab('bookings', this)">📅 &nbsp;Bookings</button>
+    <button class="nav-item" onclick="switchTab('settings', this)">⚙️ &nbsp;Settings</button>
+    <div class="sidebar-footer">
+      <button class="logout-btn" onclick="doLogout()">🚪 &nbsp;Sign Out</button>
+    </div>
+  </div>
+
+  <!-- Main -->
+  <div class="main">
+    <div class="topbar">
+      <div>
+        <h1 id="tab-title">Overview</h1>
+        <p id="tab-sub">Welcome back, Admin</p>
+      </div>
+      <button class="btn btn-teal" id="topbar-action" onclick="openAddProduct()" style="display:none">+ Add Product</button>
+    </div>
+
+    <!-- ── OVERVIEW TAB ── -->
+    <div class="tab-content active" id="tab-overview">
+      <div class="setup-banner">
+        <div class="icon">⚡</div>
+        <div>
+          <h4>Connect Supabase to go live</h4>
+          <p>Replace the placeholder keys in <strong>Settings</strong> with your real Supabase URL and anon key. Until then, this admin panel uses demo data stored locally in your browser so you can test the full flow right now.</p>
+        </div>
+      </div>
+      <div class="stats-grid">
+        <div class="stat-card"><div class="label">Total Products</div><div class="value" id="stat-products">0</div><div class="sub">active listings</div></div>
+        <div class="stat-card"><div class="label">Total Orders</div><div class="value" id="stat-orders">0</div><div class="sub">all time</div></div>
+        <div class="stat-card"><div class="label">Revenue</div><div class="value" id="stat-revenue">$0</div><div class="sub">from completed orders</div></div>
+        <div class="stat-card"><div class="label">Bookings</div><div class="value" id="stat-bookings">0</div><div class="sub">exam sessions</div></div>
+      </div>
+      <div class="card">
+        <div class="card-header"><h3>Recent Orders</h3></div>
+        <table>
+          <thead><tr><th>Customer</th><th>Product</th><th>Amount</th><th>Status</th><th>Date</th></tr></thead>
+          <tbody id="recent-orders-body"></tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- ── PRODUCTS TAB ── -->
+    <div class="tab-content" id="tab-products">
+      <div class="product-grid" id="products-grid"></div>
+    </div>
+
+    <!-- ── ORDERS TAB ── -->
+    <div class="tab-content" id="tab-orders">
+      <div class="card">
+        <div class="card-header">
+          <h3>All Orders</h3>
+          <button class="btn btn-ghost btn-sm" onclick="loadOrders()">↻ Refresh</button>
+        </div>
+        <table>
+          <thead><tr><th>Ref</th><th>Customer</th><th>Email</th><th>Product</th><th>Amount</th><th>Status</th><th>Date</th><th>Action</th></tr></thead>
+          <tbody id="orders-body"></tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- ── BOOKINGS TAB ── -->
+    <div class="tab-content" id="tab-bookings">
+      <div class="card">
+        <div class="card-header">
+          <h3>Exam Bookings</h3>
+          <button class="btn btn-ghost btn-sm" onclick="loadBookings()">↻ Refresh</button>
+        </div>
+        <table>
+          <thead><tr><th>Name</th><th>Contact</th><th>Exam</th><th>Date</th><th>Service</th><th>Status</th><th>Action</th></tr></thead>
+          <tbody id="bookings-body"></tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- ── SETTINGS TAB ── -->
+    <div class="tab-content" id="tab-settings">
+      <div class="card" style="max-width:680px">
+        <div class="card-header"><h3>⚙️ Supabase Configuration</h3></div>
+        <div class="card-body">
+          <p style="color:var(--gray);font-size:0.88rem;margin-bottom:1.5rem;line-height:1.7">
+            Enter your Supabase credentials below. Get them from
+            <a href="https://supabase.com/dashboard" target="_blank" style="color:var(--teal)">supabase.com/dashboard</a>
+            → your project → Settings → API.
+          </p>
+          <div class="config-grid">
+            <div class="field">
+              <label>Supabase Project URL</label>
+              <input type="text" id="cfg-url" placeholder="https://xxxx.supabase.co"/>
+            </div>
+            <div class="field">
+              <label>Supabase Anon Key</label>
+              <input type="text" id="cfg-key" placeholder="eyJhbGciOiJIUzI1NiIs..."/>
+            </div>
+            <div class="field">
+              <label>Admin Email</label>
+              <input type="email" id="cfg-admin-email" placeholder="admin@globalteashelp.com"/>
+            </div>
+            <div class="field">
+              <label>Admin Password</label>
+              <input type="password" id="cfg-admin-pw" placeholder="New password (leave blank to keep)"/>
+            </div>
+          </div>
+          <div style="margin-top:1.2rem;display:flex;gap:0.75rem">
+            <button class="btn btn-teal" onclick="saveConfig()">Save Configuration</button>
+            <button class="btn btn-ghost" onclick="testConnection()">Test Connection</button>
+          </div>
+          <div id="connection-status" style="margin-top:1rem;font-size:0.85rem;display:none"></div>
+        </div>
+      </div>
+
+      <div class="card" style="max-width:680px">
+        <div class="card-header"><h3>🗄️ Database Setup SQL</h3></div>
+        <div class="card-body">
+          <p style="color:var(--gray);font-size:0.88rem;margin-bottom:1rem;line-height:1.7">
+            Run this SQL in your Supabase <strong>SQL Editor</strong> to create the required tables:
+          </p>
+          <pre style="background:#0d1b2a;color:#7dd3fc;padding:1.2rem;border-radius:10px;font-size:0.78rem;overflow-x:auto;line-height:1.6">-- Products table
+CREATE TABLE products (
+  id uuid DEFAULT gen_random_uuid() PRIMARY KEY,
+  name text NOT NULL,
+  description text,
+  price numeric NOT NULL,
+  icon text DEFAULT '📚',
+  tag text,
+  product_key text UNIQUE NOT NULL,
+  file_url text,
+  file_name text,
+  payment_type text DEFAULT 'paystack', -- 'paystack' or 'whatsapp'
+  active boolean DEFAULT true,
+  created_at timestamptz DEFAULT now()
+);
+
+-- Orders table
+CREATE TABLE orders (
+  id uuid DEFAULT gen_random_uuid() PRIMARY KEY,
+  paystack_ref text UNIQUE,
+  customer_name text,
+  customer_email text,
+  customer_phone text,
+  product_id uuid REFERENCES products(id),
+  product_name text,
+  amount numeric,
+  status text DEFAULT 'pending', -- pending | paid | delivered | refunded
+  created_at timestamptz DEFAULT now()
+);
+
+-- Bookings table
+CREATE TABLE bookings (
+  id uuid DEFAULT gen_random_uuid() PRIMARY KEY,
+  customer_name text,
+  customer_phone text,
+  exam_type text,
+  exam_date date,
+  service_type text,
+  notes text,
+  status text DEFAULT 'new', -- new | confirmed | completed | cancelled
+  created_at timestamptz DEFAULT now()
+);
+
+-- Enable Row Level Security (RLS) — admin only reads
+ALTER TABLE products ENABLE ROW LEVEL SECURITY;
+ALTER TABLE orders ENABLE ROW LEVEL SECURITY;
+ALTER TABLE bookings ENABLE ROW LEVEL SECURITY;
+
+-- Public can read active products
+CREATE POLICY "Public read products" ON products
+  FOR SELECT USING (active = true);
+
+-- Service role (your backend/admin) can do everything
+CREATE POLICY "Admin all products" ON products
+  FOR ALL USING (auth.role() = 'service_role');
+CREATE POLICY "Admin all orders" ON orders
+  FOR ALL USING (auth.role() = 'service_role');
+CREATE POLICY "Admin all bookings" ON bookings
+  FOR ALL USING (auth.role() = 'service_role');</pre>
+          <button class="btn btn-ghost btn-sm" style="margin-top:0.8rem" onclick="copySQL()">📋 Copy SQL</button>
+        </div>
+      </div>
+    </div>
+
+  </div><!-- /main -->
+</div><!-- /dashboard -->
+
+<!-- ── ADD / EDIT PRODUCT MODAL ── -->
+<div class="overlay" id="product-modal">
+  <div class="modal-box">
+    <button class="modal-close-btn" onclick="closeProductModal()">✕</button>
+    <h3 id="product-modal-title">Add New Product</h3>
+    <p>Fill in the product details. The file URL is where customers will download after payment.</p>
+    <input type="hidden" id="edit-product-id"/>
+    <div class="form-row">
+      <div class="field">
+        <label>Product Name *</label>
+        <input type="text" id="p-name" placeholder="e.g. TEAS Science Pack"/>
+      </div>
+      <div class="field">
+        <label>Price (USD) *</label>
+        <input type="number" id="p-price" placeholder="45" min="1"/>
+      </div>
+    </div>
+    <div class="field">
+      <label>Description *</label>
+      <textarea id="p-desc" placeholder="Brief description shown on the product card..."></textarea>
+    </div>
+    <div class="form-row">
+      <div class="field">
+        <label>Product Key * <span style="color:var(--gray);font-size:0.75rem">(unique, no spaces)</span></label>
+        <input type="text" id="p-key" placeholder="science_pack"/>
+      </div>
+      <div class="field">
+        <label>Icon (emoji)</label>
+        <input type="text" id="p-icon" placeholder="🧪" maxlength="4"/>
+      </div>
+    </div>
+    <div class="form-row">
+      <div class="field">
+        <label>Badge Tag</label>
+        <input type="text" id="p-tag" placeholder="Science Focus"/>
+      </div>
+      <div class="field">
+        <label>Payment Type</label>
+        <select id="p-payment">
+          <option value="paystack">Paystack (instant download)</option>
+          <option value="whatsapp">WhatsApp (manual)</option>
+        </select>
+      </div>
+    </div>
+    <div class="field">
+      <label>Download File URL <span style="color:var(--gray);font-size:0.75rem">(Google Drive / Supabase Storage / Dropbox)</span></label>
+      <input type="url" id="p-file-url" placeholder="https://drive.google.com/uc?export=download&id=..."/>
+    </div>
+    <div class="field">
+      <label>File Name (shown to customer)</label>
+      <input type="text" id="p-file-name" placeholder="TEAS Science Pack.pdf"/>
+    </div>
+    <div class="modal-actions">
+      <button class="btn btn-ghost" onclick="closeProductModal()">Cancel</button>
+      <button class="btn btn-teal" onclick="saveProduct()">Save Product</button>
+    </div>
+  </div>
+</div>
+
+<!-- ── DELETE CONFIRM MODAL ── -->
+<div class="overlay" id="delete-modal">
+  <div class="modal-box" style="max-width:380px;text-align:center">
+    <div style="font-size:3rem;margin-bottom:1rem">🗑️</div>
+    <h3>Delete Product?</h3>
+    <p style="margin-bottom:1.5rem">This will remove the product from your store. Orders linked to it will be kept.</p>
+    <div style="display:flex;gap:0.75rem;justify-content:center">
+      <button class="btn btn-ghost" onclick="closeDeleteModal()">Cancel</button>
+      <button class="btn btn-red" onclick="confirmDelete()">Yes, Delete</button>
+    </div>
+  </div>
+</div>
+
+<!-- Toast -->
+<div id="toast"></div>
+
+<script>
+  // ══════════════════════════════════════════════════════════
+  //  CONFIG — loaded from localStorage (set in Settings tab)
+  // ══════════════════════════════════════════════════════════
+  let SUPABASE_URL = localStorage.getItem('sb_url') || '';
+  let SUPABASE_KEY = localStorage.getItem('sb_key') || '';
+  let ADMIN_EMAIL  = localStorage.getItem('admin_email') || 'admin@globalteashelp.com';
+  let ADMIN_PW     = localStorage.getItem('admin_pw')    || 'admin1234'; // change this!
+
+  // ── Populate settings fields ──
+  window.addEventListener('DOMContentLoaded', () => {
+    document.getElementById('cfg-url').value = SUPABASE_URL;
+    document.getElementById('cfg-key').value = SUPABASE_KEY;
+    document.getElementById('cfg-admin-email').value = ADMIN_EMAIL;
+    loadAllData();
+  });
+
+  // ══════════════════════════════════════════════════════════
+  //  SUPABASE HELPER
+  // ══════════════════════════════════════════════════════════
+  async function sbFetch(path, method = 'GET', body = null) {
+    if (!SUPABASE_URL || !SUPABASE_KEY) return null;
+    const opts = {
+      method,
+      headers: {
+        'Content-Type': 'application/json',
+        'apikey': SUPABASE_KEY,
+        'Authorization': 'Bearer ' + SUPABASE_KEY,
+        'Prefer': method === 'POST' ? 'return=representation' : ''
+      }
+    };
+    if (body) opts.body = JSON.stringify(body);
+    const res = await fetch(SUPABASE_URL + '/rest/v1/' + path, opts);
+    if (!res.ok) { const e = await res.text(); console.error('Supabase error:', e); return null; }
+    const text = await res.text();
+    return text ? JSON.parse(text) : [];
+  }
+
+  // ══════════════════════════════════════════════════════════
+  //  LOCAL DEMO STORAGE (used when Supabase not configured)
+  // ══════════════════════════════════════════════════════════
+  function getLocal(key, def) {
+    try { return JSON.parse(localStorage.getItem(key)) || def; } catch { return def; }
+  }
+  function setLocal(key, val) { localStorage.setItem(key, JSON.stringify(val)); }
+
+  let demoProducts = getLocal('demo_products', [
+    { id: '1', name: 'ATI TEAS Full Test Bank', description: '500+ questions covered across Reading, Maths, Science and English, language use and grammar.', price: 150, icon: '📚', tag: 'Best Seller', product_key: 'ati_teas', file_url: '', file_name: 'ATI TEAS Full Test Bank.pdf', payment_type: 'whatsapp', active: true },
+    { id: '2', name: 'TEAS Science Deep-Dive Pack', description: '200+ targeted Science questions: Biology, Chemistry, Anatomy & Physiology with full rationales.', price: 45, icon: '🧪', tag: 'Science Focus', product_key: 'science', file_url: '', file_name: 'TEAS Science Pack.pdf', payment_type: 'paystack', active: true },
+    { id: '3', name: 'TEAS Math Mastery Pack', description: 'Algebra, numbers & operations, statistics, and measurement — 180+ practice problems.', price: 45, icon: '📐', tag: 'Math Focus', product_key: 'math', file_url: '', file_name: 'TEAS Math Pack.pdf', payment_type: 'paystack', active: true },
+    { id: '4', name: 'TEAS English Language Pack', description: 'Grammar rules, vocabulary, sentence structure — 160+ questions targeting TEAS English.', price: 45, icon: '✍️', tag: 'English Focus', product_key: 'english', file_url: '', file_name: 'TEAS English Pack.pdf', payment_type: 'paystack', active: true },
+    { id: '5', name: 'TEAS Reading Comprehension Pack', description: 'Reading passages, inference skills, evidence-based questions — 150+ questions.', price: 45, icon: '📖', tag: 'Reading Focus', product_key: 'reading', file_url: '', file_name: 'TEAS Reading Pack.pdf', payment_type: 'paystack', active: true },
+    { id: '6', name: 'HESI Exam Prep Pack', description: 'Comprehensive HESI A2 question bank with Anatomy, Math, Reading, and Vocabulary.', price: 60, icon: '🎯', tag: 'HESI', product_key: 'hesi', file_url: '', file_name: 'HESI Prep Pack.pdf', payment_type: 'paystack', active: true },
+  ]);
+  let demoOrders   = getLocal('demo_orders', []);
+  let demoBookings = getLocal('demo_bookings', []);
+
+  // ══════════════════════════════════════════════════════════
+  //  LOGIN / LOGOUT
+  // ══════════════════════════════════════════════════════════
+  function doLogin() {
+    const email = document.getElementById('login-email').value.trim();
+    const pw    = document.getElementById('login-password').value;
+    if (email === ADMIN_EMAIL && pw === ADMIN_PW) {
+      document.getElementById('login-screen').style.display = 'none';
+      document.getElementById('dashboard').style.display = 'block';
+      loadAllData();
+    } else {
+      document.getElementById('login-error').style.display = 'block';
+    }
+  }
+  function doLogout() {
+    document.getElementById('login-screen').style.display = 'flex';
+    document.getElementById('dashboard').style.display = 'none';
+    document.getElementById('login-password').value = '';
+  }
+
+  // ══════════════════════════════════════════════════════════
+  //  TABS
+  // ══════════════════════════════════════════════════════════
+  const tabTitles = { overview:'Overview', products:'Products', orders:'Orders', bookings:'Bookings', settings:'Settings' };
+  const tabSubs   = { overview:'Dashboard summary', products:'Manage your store listings', orders:'View & update customer orders', bookings:'Exam session requests', settings:'Configure integrations' };
+
+  function switchTab(tab, btn) {
+    document.querySelectorAll('.tab-content').forEach(t => t.classList.remove('active'));
+    document.querySelectorAll('.nav-item').forEach(n => n.classList.remove('active'));
+    document.getElementById('tab-' + tab).classList.add('active');
+    btn.classList.add('active');
+    document.getElementById('tab-title').textContent = tabTitles[tab];
+    document.getElementById('tab-sub').textContent   = tabSubs[tab];
+    document.getElementById('topbar-action').style.display = tab === 'products' ? 'inline-block' : 'none';
+    if (tab === 'orders')   loadOrders();
+    if (tab === 'bookings') loadBookings();
+  }
+
+  // ══════════════════════════════════════════════════════════
+  //  LOAD ALL DATA
+  // ══════════════════════════════════════════════════════════
+  async function loadAllData() {
+    await loadProducts();
+    loadOverview();
+  }
+
+  async function loadProducts() {
+    let products;
+    if (SUPABASE_URL && SUPABASE_KEY) {
+      products = await sbFetch('products?order=created_at.desc');
+      if (products) { demoProducts = products; setLocal('demo_products', products); }
+    } else {
+      products = demoProducts;
+    }
+    renderProducts(products || demoProducts);
+  }
+
+  function loadOverview() {
+    const products = demoProducts;
+    const orders   = demoOrders;
+    const bookings = demoBookings;
+    document.getElementById('stat-products').textContent = products.filter(p => p.active).length;
+    document.getElementById('stat-orders').textContent   = orders.length;
+    document.getElementById('stat-revenue').textContent  = '$' + orders.filter(o => o.status === 'paid' || o.status === 'delivered').reduce((s, o) => s + (o.amount || 0), 0);
+    document.getElementById('stat-bookings').textContent = bookings.length;
+
+    const tbody = document.getElementById('recent-orders-body');
+    const recent = [...orders].reverse().slice(0, 5);
+    tbody.innerHTML = recent.length ? recent.map(o => `
+      <tr>
+        <td><strong>${o.customer_name || '—'}</strong></td>
+        <td>${o.product_name || '—'}</td>
+        <td>$${o.amount || 0}</td>
+        <td><span class="badge ${statusBadge(o.status)}">${o.status}</span></td>
+        <td>${formatDate(o.created_at)}</td>
+      </tr>`).join('') : '<tr><td colspan="5" style="text-align:center;color:var(--gray);padding:2rem">No orders yet</td></tr>';
+  }
+
+  async function loadOrders() {
+    let orders;
+    if (SUPABASE_URL && SUPABASE_KEY) {
+      orders = await sbFetch('orders?order=created_at.desc');
+      if (orders) { demoOrders = orders; setLocal('demo_orders', orders); }
+    } else { orders = demoOrders; }
+
+    const tbody = document.getElementById('orders-body');
+    tbody.innerHTML = (orders || []).length ? [...orders].reverse().map(o => `
+      <tr>
+        <td><code style="font-size:0.75rem">${(o.paystack_ref || '—').slice(0,16)}</code></td>
+        <td>${o.customer_name || '—'}</td>
+        <td>${o.customer_email || '—'}</td>
+        <td>${o.product_name || '—'}</td>
+        <td>$${o.amount || 0}</td>
+        <td><span class="badge ${statusBadge(o.status)}">${o.status}</span></td>
+        <td>${formatDate(o.created_at)}</td>
+        <td>
+          <select onchange="updateOrderStatus('${o.id}', this.value)" style="font-size:0.78rem;padding:0.25rem 0.4rem;border:1px solid #e5e7eb;border-radius:5px;font-family:'DM Sans',sans-serif">
+            ${['pending','paid','delivered','refunded'].map(s => `<option value="${s}" ${o.status===s?'selected':''}>${s}</option>`).join('')}
+          </select>
+        </td>
+      </tr>`).join('') : '<tr><td colspan="8" style="text-align:center;color:var(--gray);padding:2rem">No orders yet</td></tr>';
+  }
+
+  async function loadBookings() {
+    let bookings;
+    if (SUPABASE_URL && SUPABASE_KEY) {
+      bookings = await sbFetch('bookings?order=created_at.desc');
+      if (bookings) { demoBookings = bookings; setLocal('demo_bookings', bookings); }
+    } else { bookings = demoBookings; }
+
+    const tbody = document.getElementById('bookings-body');
+    tbody.innerHTML = (bookings || []).length ? [...bookings].reverse().map(b => `
+      <tr>
+        <td><strong>${b.customer_name || '—'}</strong></td>
+        <td>${b.customer_phone || '—'}</td>
+        <td>${b.exam_type || '—'}</td>
+        <td>${b.exam_date || 'TBD'}</td>
+        <td>${b.service_type || '—'}</td>
+        <td><span class="badge ${statusBadge(b.status)}">${b.status || 'new'}</span></td>
+        <td>
+          <select onchange="updateBookingStatus('${b.id}', this.value)" style="font-size:0.78rem;padding:0.25rem 0.4rem;border:1px solid #e5e7eb;border-radius:5px;font-family:'DM Sans',sans-serif">
+            ${['new','confirmed','completed','cancelled'].map(s => `<option value="${s}" ${b.status===s?'selected':''}>${s}</option>`).join('')}
+          </select>
+        </td>
+      </tr>`).join('') : '<tr><td colspan="7" style="text-align:center;color:var(--gray);padding:2rem">No bookings yet</td></tr>';
+  }
+
+  // ══════════════════════════════════════════════════════════
+  //  PRODUCTS CRUD
+  // ══════════════════════════════════════════════════════════
+  function renderProducts(products) {
+    const grid = document.getElementById('products-grid');
+    grid.innerHTML = products.map(p => `
+      <div class="product-admin-card">
+        <div class="card-top">
+          <div class="product-icon-badge">${p.icon || '📦'}</div>
+          <h4>${p.name}</h4>
+          <p>${p.description}</p>
+          <div style="margin-top:0.6rem;display:flex;gap:0.4rem;flex-wrap:wrap">
+            <span class="badge badge-blue">${p.tag || 'Product'}</span>
+            <span class="badge ${p.payment_type === 'paystack' ? 'badge-green' : 'badge-yellow'}">${p.payment_type}</span>
+            <span class="badge ${p.active ? 'badge-green' : 'badge-red'}">${p.active ? 'active' : 'hidden'}</span>
+            ${p.file_url ? '<span class="badge badge-green">📎 File set</span>' : '<span class="badge badge-red">⚠️ No file</span>'}
+          </div>
+        </div>
+        <div class="card-bottom">
+          <div class="product-price-tag">$${p.price}</div>
+          <div class="card-actions">
+            <button class="btn btn-ghost btn-sm" onclick="editProduct('${p.id}')">✏️ Edit</button>
+            <button class="btn btn-red btn-sm" onclick="deleteProduct('${p.id}')">🗑️</button>
+          </div>
+        </div>
+      </div>`).join('') + `
+      <div class="product-admin-card" style="border:2px dashed #d1d5db;cursor:pointer;display:flex;align-items:center;justify-content:center;min-height:180px;background:none;box-shadow:none" onclick="openAddProduct()">
+        <div style="text-align:center;color:var(--gray)">
+          <div style="font-size:2rem;margin-bottom:0.5rem">+</div>
+          <p style="font-size:0.88rem;font-weight:600">Add Product</p>
+        </div>
+      </div>`;
+  }
+
+  function openAddProduct() {
+    document.getElementById('product-modal-title').textContent = 'Add New Product';
+    document.getElementById('edit-product-id').value = '';
+    ['p-name','p-price','p-desc','p-key','p-icon','p-tag','p-file-url','p-file-name'].forEach(id => document.getElementById(id).value = '');
+    document.getElementById('p-payment').value = 'paystack';
+    document.getElementById('p-icon').value = '📦';
+    document.getElementById('product-modal').classList.add('open');
+  }
+
+  function editProduct(id) {
+    const p = demoProducts.find(x => x.id == id);
+    if (!p) return;
+    document.getElementById('product-modal-title').textContent = 'Edit Product';
+    document.getElementById('edit-product-id').value = p.id;
+    document.getElementById('p-name').value      = p.name;
+    document.getElementById('p-price').value     = p.price;
+    document.getElementById('p-desc').value      = p.description;
+    document.getElementById('p-key').value       = p.product_key;
+    document.getElementById('p-icon').value      = p.icon || '📦';
+    document.getElementById('p-tag').value       = p.tag || '';
+    document.getElementById('p-payment').value   = p.payment_type || 'paystack';
+    document.getElementById('p-file-url').value  = p.file_url || '';
+    document.getElementById('p-file-name').value = p.file_name || '';
+    document.getElementById('product-modal').classList.add('open');
+  }
+
+  async function saveProduct() {
+    const id    = document.getElementById('edit-product-id').value;
+    const name  = document.getElementById('p-name').value.trim();
+    const price = parseFloat(document.getElementById('p-price').value);
+    const desc  = document.getElementById('p-desc').value.trim();
+    const key   = document.getElementById('p-key').value.trim().replace(/\s+/g, '_').toLowerCase();
+    if (!name || !price || !desc || !key) { showToast('Please fill in all required fields', 'error'); return; }
+
+    const product = {
+      name, description: desc, price,
+      icon:         document.getElementById('p-icon').value || '📦',
+      tag:          document.getElementById('p-tag').value,
+      product_key:  key,
+      payment_type: document.getElementById('p-payment').value,
+      file_url:     document.getElementById('p-file-url').value.trim(),
+      file_name:    document.getElementById('p-file-name').value.trim(),
+      active: true
+    };
+
+    if (SUPABASE_URL && SUPABASE_KEY) {
+      if (id) {
+        await sbFetch(`products?id=eq.${id}`, 'PATCH', product);
+      } else {
+        await sbFetch('products', 'POST', product);
+      }
+      await loadProducts();
+    } else {
+      if (id) {
+        const idx = demoProducts.findIndex(p => p.id == id);
+        if (idx > -1) demoProducts[idx] = { ...demoProducts[idx], ...product };
+      } else {
+        demoProducts.push({ ...product, id: Date.now().toString(), created_at: new Date().toISOString() });
+      }
+      setLocal('demo_products', demoProducts);
+      renderProducts(demoProducts);
+    }
+
+    closeProductModal();
+    loadOverview();
+    showToast(id ? 'Product updated ✓' : 'Product added ✓', 'success');
+  }
+
+  let deleteTargetId = null;
+  function deleteProduct(id) {
+    deleteTargetId = id;
+    document.getElementById('delete-modal').classList.add('open');
+  }
+  async function confirmDelete() {
+    if (!deleteTargetId) return;
+    if (SUPABASE_URL && SUPABASE_KEY) {
+      await sbFetch(`products?id=eq.${deleteTargetId}`, 'DELETE');
+      await loadProducts();
+    } else {
+      demoProducts = demoProducts.filter(p => p.id != deleteTargetId);
+      setLocal('demo_products', demoProducts);
+      renderProducts(demoProducts);
+    }
+    closeDeleteModal();
+    loadOverview();
+    showToast('Product deleted', 'success');
+  }
+  function closeProductModal() { document.getElementById('product-modal').classList.remove('open'); }
+  function closeDeleteModal()  { document.getElementById('delete-modal').classList.remove('open'); deleteTargetId = null; }
+
+  // ══════════════════════════════════════════════════════════
+  //  ORDER & BOOKING STATUS UPDATE
+  // ══════════════════════════════════════════════════════════
+  async function updateOrderStatus(id, status) {
+    if (SUPABASE_URL && SUPABASE_KEY) {
+      await sbFetch(`orders?id=eq.${id}`, 'PATCH', { status });
+    } else {
+      const o = demoOrders.find(x => x.id == id);
+      if (o) { o.status = status; setLocal('demo_orders', demoOrders); }
+    }
+    showToast('Order status updated ✓', 'success');
+    loadOverview();
+  }
+
+  async function updateBookingStatus(id, status) {
+    if (SUPABASE_URL && SUPABASE_KEY) {
+      await sbFetch(`bookings?id=eq.${id}`, 'PATCH', { status });
+    } else {
+      const b = demoBookings.find(x => x.id == id);
+      if (b) { b.status = status; setLocal('demo_bookings', demoBookings); }
+    }
+    showToast('Booking status updated ✓', 'success');
+  }
+
+  // ══════════════════════════════════════════════════════════
+  //  SETTINGS
+  // ══════════════════════════════════════════════════════════
+  function saveConfig() {
+    SUPABASE_URL = document.getElementById('cfg-url').value.trim();
+    SUPABASE_KEY = document.getElementById('cfg-key').value.trim();
+    const newEmail = document.getElementById('cfg-admin-email').value.trim();
+    const newPw    = document.getElementById('cfg-admin-pw').value;
+    if (newEmail) { ADMIN_EMAIL = newEmail; localStorage.setItem('admin_email', newEmail); }
+    if (newPw)    { ADMIN_PW    = newPw;    localStorage.setItem('admin_pw', newPw); }
+    if (SUPABASE_URL) localStorage.setItem('sb_url', SUPABASE_URL);
+    if (SUPABASE_KEY) localStorage.setItem('sb_key', SUPABASE_KEY);
+    showToast('Configuration saved ✓', 'success');
+  }
+
+  async function testConnection() {
+    const el = document.getElementById('connection-status');
+    el.style.display = 'block';
+    el.style.color = var_teal;
+    el.textContent = 'Testing connection...';
+    if (!SUPABASE_URL || !SUPABASE_KEY) { el.style.color = 'var(--red)'; el.textContent = '✗ No credentials set. Save config first.'; return; }
+    const result = await sbFetch('products?limit=1');
+    if (result !== null) {
+      el.style.color = 'var(--green)'; el.style.color = '#16a34a';
+      el.textContent = '✓ Connected to Supabase successfully!';
+    } else {
+      el.style.color = '#dc2626';
+      el.textContent = '✗ Connection failed. Check your URL and API key.';
+    }
+  }
+  const var_teal = '#0f7173';
+
+  function copySQL() {
+    const sql = document.querySelector('pre').textContent;
+    navigator.clipboard.writeText(sql).then(() => showToast('SQL copied to clipboard ✓', 'success'));
+  }
+
+  // ══════════════════════════════════════════════════════════
+  //  HELPERS
+  // ══════════════════════════════════════════════════════════
+  function statusBadge(s) {
+    return { paid:'badge-green', delivered:'badge-blue', pending:'badge-yellow', refunded:'badge-red', new:'badge-yellow', confirmed:'badge-green', completed:'badge-blue', cancelled:'badge-red' }[s] || 'badge-yellow';
+  }
+  function formatDate(d) {
+    if (!d) return '—';
+    return new Date(d).toLocaleDateString('en-US', { month:'short', day:'numeric', year:'numeric' });
+  }
+  function showToast(msg, type = '') {
+    const t = document.getElementById('toast');
+    t.textContent = msg; t.className = 'show ' + type;
+    setTimeout(() => t.className = '', 3000);
+  }
+</script>
+</body>
+</html>
